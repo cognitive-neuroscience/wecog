@@ -37,6 +37,7 @@ The only thing that comes back to the Task is the resume point, handed over at t
 ## Blocks in jsPsych
 
 The Task author wraps each part of the timeline in the task kit's helper, for example `block('practice', [...trials])`. The helper:
+
 - records each Trial automatically from jsPsych's trial data;
 - adds an invisible wait step at the end of the Block, so the next Block starts only once `finishBlock` returns;
 - on resume, skips Blocks that are already done and hands back their saved state.
@@ -58,11 +59,13 @@ The author writes no saving or resume code.
 ## Responsibilities
 
 **Host**
+
 - Persistence, buffering, retries and resume. The Task never touches the network.
 - Everything outside the container: layout, progress, error banners, teardown.
 - Creating the StepRun and its Provenance Record.
 
 **Task**
+
 - Everything inside the container.
 - All randomness comes from the provided seed. It never calls `Math.random`.
 - It picks and orders stimuli from the stimuliSource deterministically, using the seed and counterbalance condition.

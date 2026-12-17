@@ -32,6 +32,7 @@ Method note: pages were fetched through a summarising fetch tool, so statements 
 ### What the jsPsych docs claim
 
 [verified: timing-accuracy page]
+
 - Display timing is less precise than desktop lab software; one or two frames (about 17 to 33 ms) matter for some experiments.
 - JS RTs comparable to Psychophysics Toolbox/E-Prime but "about 10-40 ms longer", similar variability.
 - The page warns its cited findings may be out of date for current browsers and says to check performance on current versions. It cites Bridges 2020, Anwyl-Irvine 2020, Pronk 2020, Pinet 2017, de Leeuw and Motz 2016, Hilbig 2016, Reimers and Stewart 2015.
@@ -40,15 +41,16 @@ Method note: pages were fetched through a summarising fetch tool, so statements 
 
 Full text of most of these was blocked (paywall/bot-check), so numbers below are from abstracts/search snippets unless marked.
 
-- de Leeuw and Motz (2016), *Behav Res Methods* 48(1):1-12, [DOI 10.3758/s13428-015-0567-2](https://doi.org/10.3758/s13428-015-0567-2): jsPsych (JavaScript) RTs about 25 ms longer than Psychophysics Toolbox, similar variability, equal sensitivity to the experimental effect. [unverified: abstract via search snippet; full text not read]
-- Pinet et al. (2017), "Measuring sequences of keystrokes with jsPsych: Reliability of response times and interkeystroke intervals", *Behav Res Methods* 49(3):1163-1176, [DOI 10.3758/s13428-016-0776-3](https://doi.org/10.3758/s13428-016-0776-3), PMID 27412730. Title and bibliographic details verified via [PubMed](https://pubmed.ncbi.nlm.nih.gov/27412730/). The claim of a constant offset (~60 ms for keystroke RT, none for inter-keystroke intervals) came from a search summary only. [unverified]
-- Bridges et al. (2020), "The timing mega-study: comparing a range of experiment generators, both lab-based and online", *PeerJ* 8:e9414, [DOI 10.7717/peerj.9414](https://peerj.com/articles/9414). Tested jsPsych among others with a hardware measurement box over 110,000+ trials. Authors conclude online packages are less precise than lab ones, vary considerably by OS/browser combination, and urge researchers to validate timing on their own stimuli and hardware. [unverified as to numbers: abstract-level only; the full text and per-browser jsPsych table were not retrieved. Companion table: [docs.psychopy.org/timing/2020/table3.html](https://docs.psychopy.org/timing/2020/table3.html)]
-- Anwyl-Irvine et al. (2021), "Realistic precision and accuracy of online experiment platforms, web browsers, and devices", *Behav Res Methods*, DOI 10.3758/s13428-020-01501-5. Could not be read (paywall). [not read]
+- de Leeuw and Motz (2016), _Behav Res Methods_ 48(1):1-12, [DOI 10.3758/s13428-015-0567-2](https://doi.org/10.3758/s13428-015-0567-2): jsPsych (JavaScript) RTs about 25 ms longer than Psychophysics Toolbox, similar variability, equal sensitivity to the experimental effect. [unverified: abstract via search snippet; full text not read]
+- Pinet et al. (2017), "Measuring sequences of keystrokes with jsPsych: Reliability of response times and interkeystroke intervals", _Behav Res Methods_ 49(3):1163-1176, [DOI 10.3758/s13428-016-0776-3](https://doi.org/10.3758/s13428-016-0776-3), PMID 27412730. Title and bibliographic details verified via [PubMed](https://pubmed.ncbi.nlm.nih.gov/27412730/). The claim of a constant offset (~60 ms for keystroke RT, none for inter-keystroke intervals) came from a search summary only. [unverified]
+- Bridges et al. (2020), "The timing mega-study: comparing a range of experiment generators, both lab-based and online", _PeerJ_ 8:e9414, [DOI 10.7717/peerj.9414](https://peerj.com/articles/9414). Tested jsPsych among others with a hardware measurement box over 110,000+ trials. Authors conclude online packages are less precise than lab ones, vary considerably by OS/browser combination, and urge researchers to validate timing on their own stimuli and hardware. [unverified as to numbers: abstract-level only; the full text and per-browser jsPsych table were not retrieved. Companion table: [docs.psychopy.org/timing/2020/table3.html](https://docs.psychopy.org/timing/2020/table3.html)]
+- Anwyl-Irvine et al. (2021), "Realistic precision and accuracy of online experiment platforms, web browsers, and devices", _Behav Res Methods_, DOI 10.3758/s13428-020-01501-5. Could not be read (paywall). [not read]
 - **Implication for tickets 07/08 (inference, not a source claim)**: the primary sources support "RT error of tens of ms and SD of a few ms, strongly browser/OS dependent" for stock jsPsych. They do not support promising frame-accurate onset without custom rAF work. A first-party timing validation on target stimuli/hardware is explicitly recommended by Bridges et al.
 
 ## 3. Data model and trial data
 
 All [verified: [data overview](https://www.jspsych.org/latest/overview/data/), [data reference](https://www.jspsych.org/latest/reference/jspsych-data/), plugins overview].
+
 - Every trial records `trial_type`, `trial_index` (cannot be removed) and `time_elapsed`, plus the plugin's own fields (e.g. `rt`, `response`, `stimulus`). The data docs do not list default fields explicitly; the first three are documented on the plugins page.
 - Data is a flat, append-only in-memory `DataCollection` (one row per trial) held in the browser. API: `jsPsych.data.get()`, `getLastTrialData()`, `getLastTimelineData()`, `addProperties()` (applies to past and future trials), `write()` (used internally by `finishTrial`; the docs say not to call it yourself), `getInteractionData()`, `getURLVariable()`, `urlVariables()`. `DataCollection` has `filter`, `filterCustom`, `select`, `csv`, `json`, `localSave`, `ignore`, `join`, etc.
 - Custom data: per-trial `data` param (inherited by nested timelines), `on_finish` mutates the trial's data, `record_data: false` suppresses a trial, `save_trial_parameters` and `save_timeline_variables` add parameter values to rows.
@@ -70,6 +72,7 @@ All [verified: [data overview](https://www.jspsych.org/latest/overview/data/), [
 ## 5. Custom stimuli and preloading
 
 All [verified: [media-preloading](https://www.jspsych.org/latest/overview/media-preloading/), plugin source].
+
 - `preload` plugin: `auto_preload: true` scans the timeline for direct plugin parameters; use `images`, `audio`, `video` for stimuli hidden in HTML strings, function returns or timeline variables; `trials` allows per-block batches. Duplicates are removed. Preloading exists so load delays do not distort stimulus duration and RT. Video preload does not work from `file://` and needs a server.
 - Error handling: a load error stops the experiment by default. `continue_after_error: true` records `success`, `timeout`, and failed-file lists in trial data. `max_load_time` (default none), `show_detailed_errors`, `on_success`, `on_error` per file (may be cancelled on trial end).
 - `use_webaudio` (default true) controls WebAudio vs HTML5 audio. `file://` "safe mode" disables WebAudio and video preload (`override_safe_mode`). [verified: reference]

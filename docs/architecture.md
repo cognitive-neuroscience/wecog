@@ -4,25 +4,25 @@ Terms follow [GLOSSARY.md](../GLOSSARY.md). Decisions: [ADR 0019](adr/0019-monor
 
 ## Stack
 
-| Area | Choice |
-|---|---|
-| Runtime | Node 24 (long-term support) |
-| Monorepo | pnpm workspaces, Turborepo for running builds and tests |
-| Language | TypeScript, strict mode everywhere |
-| Web apps | React, built with Vite, no server-side rendering. React Router for pages. TanStack Query for Researcher screens. |
-| Tasks | jsPsych 8, through the task kit |
-| API server | Fastify, plain JSON over HTTP |
-| Database | PostgreSQL |
-| Database access | Plain SQL through the `pg` driver, only inside each domain's data layer. No ORM. |
-| Migrations | Numbered plain `.sql` files, run by a small SQL migration runner chosen when building |
-| Interface text | i18next translation files in `ui`, one per language (English and French in v1), typed so a missing line fails the build. Shipped with the app, not stored as Content. |
-| Data-shape checks | Zod, shared by client and server. Bundles export their config schema as JSON Schema. |
-| Login | Better Auth for Researchers. Our own signed token for Participants. |
-| Ids | UUIDv7 inside the database. Short random codes (nanoid, about 10 characters) where people see or type an id. |
-| Tests | Vitest for unit and integration tests, against a real PostgreSQL in Docker. Playwright for end-to-end tests and the Task test harness in Chrome, Firefox and Safari. |
-| Lint and format | ESLint and Prettier |
-| Error reports | Sentry (hosted). Never receives external ids. Error history kept 90 days. |
-| Bundles and assets | Stored on the server's disk, named by hash, served with "never changes" caching, and included in backups |
+| Area               | Choice                                                                                                                                                                |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Runtime            | Node 24 (long-term support)                                                                                                                                           |
+| Monorepo           | pnpm workspaces, Turborepo for running builds and tests                                                                                                               |
+| Language           | TypeScript, strict mode everywhere                                                                                                                                    |
+| Web apps           | React, built with Vite, no server-side rendering. React Router for pages. TanStack Query for Researcher screens.                                                      |
+| Tasks              | jsPsych 8, through the task kit                                                                                                                                       |
+| API server         | Fastify, plain JSON over HTTP                                                                                                                                         |
+| Database           | PostgreSQL                                                                                                                                                            |
+| Database access    | Plain SQL through the `pg` driver, only inside each domain's data layer. No ORM.                                                                                      |
+| Migrations         | Numbered plain `.sql` files, run by a small SQL migration runner chosen when building                                                                                 |
+| Interface text     | i18next translation files in `ui`, one per language (English and French in v1), typed so a missing line fails the build. Shipped with the app, not stored as Content. |
+| Data-shape checks  | Zod, shared by client and server. Bundles export their config schema as JSON Schema.                                                                                  |
+| Login              | Better Auth for Researchers. Our own signed token for Participants.                                                                                                   |
+| Ids                | UUIDv7 inside the database. Short random codes (nanoid, about 10 characters) where people see or type an id.                                                          |
+| Tests              | Vitest for unit and integration tests, against a real PostgreSQL in Docker. Playwright for end-to-end tests and the Task test harness in Chrome, Firefox and Safari.  |
+| Lint and format    | ESLint and Prettier                                                                                                                                                   |
+| Error reports      | Sentry (hosted). Never receives external ids. Error history kept 90 days.                                                                                             |
+| Bundles and assets | Stored on the server's disk, named by hash, served with "never changes" caching, and included in backups                                                              |
 
 ## Layout
 
@@ -70,11 +70,11 @@ Every app, package and domain folder has a short README: what lives there, which
 
 ## Database roles
 
-| Role | Can do | Used by |
-|---|---|---|
-| app | Read, and insert only into Trials, StepRun Events, the raw archive and the Audit Log | The API |
-| deleter | Delete a Participant's data | The ethics deletion action only |
-| migrator | Change the schema, and write migrated legacy data | Migrations and `tools/migrate-stroop` |
+| Role     | Can do                                                                               | Used by                               |
+| -------- | ------------------------------------------------------------------------------------ | ------------------------------------- |
+| app      | Read, and insert only into Trials, StepRun Events, the raw archive and the Audit Log | The API                               |
+| deleter  | Delete a Participant's data                                                          | The ethics deletion action only       |
+| migrator | Change the schema, and write migrated legacy data                                    | Migrations and `tools/migrate-stroop` |
 
 ## How a Step runs
 

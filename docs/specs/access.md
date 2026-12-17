@@ -12,11 +12,11 @@ Terms follow [GLOSSARY.md](../../GLOSSARY.md). Decisions: [ADR 0016](../adr/0016
 
 ## Roles
 
-| Who | Can do |
-|---|---|
-| **Organization Guest** | See their Organization's Studies and how they are set up. No Participant data. Changes nothing. |
-| **Organization Member** | Create and edit Studies, publish Snapshots, preview, and view and export data, for the Studies they are a Study Member of. |
-| **Organization Admin** | Everything a Member can do, for every Study in the Organization. Also manages Researchers and their roles, deletes data, and moves Sessions between Snapshots. |
+| Who                        | Can do                                                                                                                                                                  |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Organization Guest**     | See their Organization's Studies and how they are set up. No Participant data. Changes nothing.                                                                         |
+| **Organization Member**    | Create and edit Studies, publish Snapshots, preview, and view and export data, for the Studies they are a Study Member of.                                              |
+| **Organization Admin**     | Everything a Member can do, for every Study in the Organization. Also manages Researchers and their roles, deletes data, and moves Sessions between Snapshots.          |
 | **Platform Administrator** | Everything, everywhere. Also manages Organizations, uploads Bundles, creates Manifests, publishes platform Content and stimuliSource Versions, and deprecates versions. |
 
 ## Study membership

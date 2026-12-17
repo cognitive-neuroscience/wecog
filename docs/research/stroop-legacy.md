@@ -26,30 +26,30 @@ Task row: `tasks.id = 4`, name "Stroop Task", `from_platform = PSHARPLAB`, `task
 
 Step sequence (`metadata[]` in `4-stroop.sql:17-311`), rendered in order by the task player (`task-player.component.ts:141-165`). Each step is a fresh component instance (`AX/app/services/component-factory.service.ts:105-117`), so per-instance state such as the trial counter resets per block.
 
-| # | Step | Lines in 4-stroop.sql | Notes |
-|---|------|----|----|
-| 1 | Display: "Welcome to the Stroop Task" | 18-75 | Previous disabled, Next enabled |
-| 2 | Display: "Here are some examples:" | 76-140 | Both buttons enabled |
-| 3 | Display: "Practice Round" | 141-184 | `isStart: true` (button reads START), previous enabled |
-| 4 | **STROOPCOMPONENT practice** | 185-202 | `isPractice: true` |
-| 5 | Display: "Practice round is now complete!" | 203-253 | `isStart: true`, previous disabled |
-| 6 | **STROOPCOMPONENT main** | 254-271 | `isPractice: false` |
-| 7 | Display: "Congratulations!" with injected score | 272-310 | previous disabled, Next enabled |
+| #   | Step                                            | Lines in 4-stroop.sql | Notes                                                  |
+| --- | ----------------------------------------------- | --------------------- | ------------------------------------------------------ |
+| 1   | Display: "Welcome to the Stroop Task"           | 18-75                 | Previous disabled, Next enabled                        |
+| 2   | Display: "Here are some examples:"              | 76-140                | Both buttons enabled                                   |
+| 3   | Display: "Practice Round"                       | 141-184               | `isStart: true` (button reads START), previous enabled |
+| 4   | **STROOPCOMPONENT practice**                    | 185-202               | `isPractice: true`                                     |
+| 5   | Display: "Practice round is now complete!"      | 203-253               | `isStart: true`, previous disabled                     |
+| 6   | **STROOPCOMPONENT main**                        | 254-271               | `isPractice: false`                                    |
+| 7   | Display: "Congratulations!" with injected score | 272-310               | previous disabled, Next enabled                        |
 
 Block configs (`componentConfig`), canonical:
 
-| Param | Practice | Main | Source |
-|---|---|---|---|
-| `isPractice` | true | false | `4-stroop.sql:188,257` |
-| `numTrials` | 15 | 60 | `:195,264` |
-| `numCongruent` | 8 | 40 | `:196,265` |
-| `maxResponseTime` (ms) | 2000 | 2000 | `:189,258` |
-| `interTrialDelay` (ms) | 0 | 0 | `:190,259` |
-| `showFeedbackAfterEachTrial` | true | false | `:191,260` |
-| `showScoreAfterEachTrial` | false | false | `:192,261` |
-| `durationOfFeedback` (ms) | 500 | 500 | `:193,262` |
-| `durationFixationPresented` (ms) | 1000 | 1000 | `:194,263` |
-| `stimuliConfig` | `{type: "generated", stimuli: null}` | same | `:197-200,266-269` |
+| Param                            | Practice                             | Main  | Source                 |
+| -------------------------------- | ------------------------------------ | ----- | ---------------------- |
+| `isPractice`                     | true                                 | false | `4-stroop.sql:188,257` |
+| `numTrials`                      | 15                                   | 60    | `:195,264`             |
+| `numCongruent`                   | 8                                    | 40    | `:196,265`             |
+| `maxResponseTime` (ms)           | 2000                                 | 2000  | `:189,258`             |
+| `interTrialDelay` (ms)           | 0                                    | 0     | `:190,259`             |
+| `showFeedbackAfterEachTrial`     | true                                 | false | `:191,260`             |
+| `showScoreAfterEachTrial`        | false                                | false | `:192,261`             |
+| `durationOfFeedback` (ms)        | 500                                  | 500   | `:193,262`             |
+| `durationFixationPresented` (ms) | 1000                                 | 1000  | `:194,263`             |
+| `stimuliConfig`                  | `{type: "generated", stimuli: null}` | same  | `:197-200,266-269`     |
 
 - No accuracy gate and no repeat of the practice block: the practice block runs once, then the flow advances unconditionally (`4-stroop.sql:185-253`; `stroop.component.ts:291-310`).
 - Required config: `numTrials` and `maxResponseTime`; if either is null/undefined `configure` throws and the player navigates to `/task-error` (`stroop.component.ts:114-125`, `task-player.component.ts:183-189`). Defaults for the rest: `isPractice=false`, fixation 0, ITI 0, feedback flags false, feedback duration 0, `numCongruent = numTrials/2` (`stroop.component.ts:127-133`). Component config interface: `:17-34`.
@@ -80,15 +80,16 @@ Task lifecycle is in the base class (`AX/app/pages/tasks/task-playables/base-tas
 
 ### 3.2 Per-trial sequence (`stroop.component.ts:152-310`)
 
-| Phase | Behaviour | Duration | Lines |
-|---|---|---|---|
-| Fixation | "+" shown, stimulus hidden | `durationFixationPresented` = 1000 ms (via `wait()`, a `setTimeout` promise) | 154-159; `commonMethods.ts:77-83` |
-| Stimulus | Trial record pushed; response timeout armed; RT clock started; stimulus and `responseAllowed` set true | until valid key or `maxResponseTime` = 2000 ms | 161-186 |
-| Response/timeout | Valid key cancels the timeout; timeout hides the stimulus and ends the trial as no-response | | 177-181, 218-253 |
-| Feedback | Shown if `showFeedbackAfterEachTrial` OR the trial timed out | `durationOfFeedback` = 500 ms | 281-286 |
-| Inter-trial delay | `wait(interTrialDelay)` then next trial | 0 ms in both blocks | 304-308 |
+| Phase             | Behaviour                                                                                              | Duration                                                                     | Lines                             |
+| ----------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- | --------------------------------- |
+| Fixation          | "+" shown, stimulus hidden                                                                             | `durationFixationPresented` = 1000 ms (via `wait()`, a `setTimeout` promise) | 154-159; `commonMethods.ts:77-83` |
+| Stimulus          | Trial record pushed; response timeout armed; RT clock started; stimulus and `responseAllowed` set true | until valid key or `maxResponseTime` = 2000 ms                               | 161-186                           |
+| Response/timeout  | Valid key cancels the timeout; timeout hides the stimulus and ends the trial as no-response            |                                                                              | 177-181, 218-253                  |
+| Feedback          | Shown if `showFeedbackAfterEachTrial` OR the trial timed out                                           | `durationOfFeedback` = 500 ms                                                | 281-286                           |
+| Inter-trial delay | `wait(interTrialDelay)` then next trial                                                                | 0 ms in both blocks                                                          | 304-308                           |
 
 So the nominal trial cycle: 1000 fixation + RT (max 2000) + 500 feedback (practice always; main only on timeout) + 0.
+
 - The stimulus is hidden at `completeRound` immediately on response (`stroop.component.ts:256-258`); there is no fixed stimulus duration after a response.
 - Feedback is skipped only when it is not practice and the trial was answered (correct or incorrect); a timed-out trial always shows feedback even in the main block (`:281`).
 
@@ -117,15 +118,18 @@ Neither the configured durations nor the actually-realised onset times are store
 ## 5. Counterbalancing and instruction/display content
 
 ### 5.1 Counterbalancing
+
 - Config: `taskConfig.counterBalanceGroups = {"1":1,"2":2,"3":3,"4":4}` (`4-stroop.sql:9-16`).
 - Player draws `counterbalanceNumber = getRandomNumber(1, keys+1)`, so a uniform random integer 1-4 per task run, client-side (`task-player.component.ts:129-136`).
 - The Stroop component reads `this.counterbalance = counterBalanceGroups[counterbalanceNumber]` (`stroop.component.ts:135`) and never references it again (the only uses of `counterbalance` in the file are the field declaration `:66` and that assignment). Stimuli, keys, and display are unaffected, and the group is not written to the uploaded data.
 - Possible intent (not evidenced in code): the 4 groups might have been meant for key or colour mappings. Do not infer; flag as an open question for the owner.
 
 ### 5.2 `submitted` mutation quirk
+
 `handleRoundInteraction` runs on every `keypress`. When the last trial record exists, its first line reassigns `currentTrial.submitted` to the current ISO time (`stroop.component.ts:220-221`) before any validity check. So a stray keypress during fixation, feedback, or after the response overwrites the previous trial's `submitted`. Combined with the initial value set at stimulus onset (`:172`) and the overwrite on valid response/timeout, `submitted` is effectively "time of the last keypress or timeout affecting that trial", not a reliable onset or response timestamp.
 
 ### 5.3 Instruction displays (canonical text, English / French)
+
 All in `4-stroop.sql`; display component rendering in `task-display.component.ts`. Language comes from the ngx-translate current language; instruction text exists only for `en` and `fr` (no `nl`).
 
 1. **Welcome to the Stroop Task / Bienvenue au jeu des couleurs** (`:18-75`)
@@ -139,6 +143,7 @@ All in `4-stroop.sql`; display component rendering in `task-display.component.ts
 3. **Practice Round** (`:141-184`): "Let's practice"; "Good luck! You will have very little time to respond, so be ready."; instructions image; "The game will launch in full-screen. Click "START" when you are ready for the practice round."
 4. **Practice round is now complete!** (`:203-253`): "You will now play the actual game."; "You will earn 10 points for every right answer."; "Good luck!"; image; "Click "START" when you are ready for the actual game".
 5. **Congratulations! You finished the game successfully.** (`:272-310`): "You scored: ??? points" (cached injection, `cacheKey: "stroop-total-score"`, `:280-287`); "Thank you for your participation."; "Click "NEXT" to continue".
+
 - Images (all four exist): `AX/assets/images/instructions/strooptask/stroop_ink_examples_en.png`, `..._fr.png`, `stroop_ink_instructions_en.png`, `..._fr.png`. Image bytes were not inspected; the on-image colour-key content is therefore not documented here.
 - Button text: `isStart: true` slides show START, others NEXT (`AX/app/pages/tasks/shared/navigation-buttons/navigation-buttons.component.ts:37-46`; `task-display.component.ts:185-193`).
 - Display slides emit no task data (`task-display.component.ts:99`), so they are never uploaded.
@@ -147,25 +152,27 @@ All in `4-stroop.sql`; display component rendering in `task-display.component.ts
 ## 6. Data: per-trial columns and per-run record
 
 ### 6.1 Per-trial record (client-defined, schemaless on the server)
+
 Type `StroopTaskData extends BaseParticipantData` (`AX/app/models/ParticipantData.ts:27-42`); object constructed at `stroop.component.ts:163-175`:
 
-| Field | Type / value | Set at |
-|---|---|---|
-| `userID` | string: email for crowdsourced users, numeric id as string otherwise (task-player state, `task-player.component.ts:120-125`); `"TEST"` in test mode | `:164` |
-| `trial` | 1-based counter, **resets per block** (instance field, `:78,165`) | `:165` |
-| `actualAnswer` | ink colour uppercased: `RED`/`BLUE`/`GREEN` | `:166` |
-| `userAnswer` | `RED`/`BLUE`/`GREEN`, or `NA` on timeout | `:167,231-238,246` |
-| `isCongruent` | `color === text` computed at render | `:168` |
-| `responseTime` | ms from `Date.now()` diff; **2000 (constant) on timeout** | `:169,227,248` |
-| `isCorrect` | bool | `:170,264-277` |
-| `score` | 10 / 0 | `:171,266,276` |
-| `submitted` | ISO-8601 UTC string; see 5.2 for its unreliable semantics | `:172,221` |
-| `isPractice` | bool, from block config | `:173` |
-| `studyId` | number | `:174` |
+| Field          | Type / value                                                                                                                                        | Set at             |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| `userID`       | string: email for crowdsourced users, numeric id as string otherwise (task-player state, `task-player.component.ts:120-125`); `"TEST"` in test mode | `:164`             |
+| `trial`        | 1-based counter, **resets per block** (instance field, `:78,165`)                                                                                   | `:165`             |
+| `actualAnswer` | ink colour uppercased: `RED`/`BLUE`/`GREEN`                                                                                                         | `:166`             |
+| `userAnswer`   | `RED`/`BLUE`/`GREEN`, or `NA` on timeout                                                                                                            | `:167,231-238,246` |
+| `isCongruent`  | `color === text` computed at render                                                                                                                 | `:168`             |
+| `responseTime` | ms from `Date.now()` diff; **2000 (constant) on timeout**                                                                                           | `:169,227,248`     |
+| `isCorrect`    | bool                                                                                                                                                | `:170,264-277`     |
+| `score`        | 10 / 0                                                                                                                                              | `:171,266,276`     |
+| `submitted`    | ISO-8601 UTC string; see 5.2 for its unreliable semantics                                                                                           | `:172,221`         |
+| `isPractice`   | bool, from block config                                                                                                                             | `:173`             |
+| `studyId`      | number                                                                                                                                              | `:174`             |
 
 Not stored per trial: the displayed word (derivable only for congruent trials; for incongruent trials the word is lost), stimulus onset time, realised fixation/feedback durations, counterbalance group, input device/key code, language, block index/order, trial type label other than the `isCongruent` boolean. Timeout trials are `userAnswer = NA`, `isCorrect = false`, `score = 0`, `responseTime = 2000`.
 
 ### 6.2 Upload and per-run storage
+
 - After each block component completes, `TaskPlayerComponent.handleOnComplete` uploads that block's `taskData` (mode `actual` only; skipped in `test` mode) (`task-player.component.ts:193-231`). A failed upload calls `taskManager.handleErr` and stops the flow, with no retry (`:206-210,223-225`).
 - Request: `POST {apiBaseURL}/participantdata` with `{userId, studyId, taskOrder, participantType, submittedAt, metadata, data}` (`AX/app/services/study-data.service.ts:18-39`; type `ParticipantData.ts:253-261`). `participantType` is `CROWDSOURCED` or `ACCOUNTHOLDER` (`study-data.service.ts:30`). `metadata` is `{}` or `{wasSkipped: true}` (`task-player.component.ts:261`).
 - Server: route `POST /participantdata` (`NE/src/setup/Router.go:77-80`), controller binds JSON to the model (`NE/src/controllers/ParticipantData.controller.go:13-23`), service passes straight through (`NE/src/services/ParticipantData.service.go:15-18`), no validation of trial contents.
@@ -178,9 +185,11 @@ Not stored per trial: the displayed word (derivable only for congruent trials; f
 - Completion: for non-crowdsourced users the task is marked complete when the last non-generic step has uploaded or on skip (`task-player.component.ts:196-205,235-249`).
 
 ## 7. Testing in the legacy repo
+
 - Only the stimulus generator has tests: throws on `numCongruent > numTrials`; 60 trials / 40 congruent produces the right counts; congruent means word equals colour, incongruent means different (`AX/app/services/data-generation/data-generation.service.spec.ts:54-80`). No tests for the Stroop component, timing, or key handling.
 
 ## 8. Open questions for the owner (not answerable from the repo)
+
 1. Is the 60/40 (practice 15/8) canonical SQL what production actually runs, and do any studies use a `study_tasks.config` override for Stroop? (Needs a DB query.)
 2. What was the 4-group counterbalance meant to do? It currently does nothing.
 3. Is the 2:1 congruent:incongruent ratio in the main block an intentional design choice? The practice block is ~53% congruent (8/15).

@@ -5,6 +5,7 @@ status: accepted
 # Monorepo organised by what runs, then by domain
 
 The repo is a pnpm workspace run with Turborepo. Top-level folders split by what runs or ships:
+
 - `apps/` holds three runnable apps: the Participant web app, the Researcher web app and the API.
 - `packages/` holds shared code.
 - `tasks/` holds one package per Task, each built into a Bundle.

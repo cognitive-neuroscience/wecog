@@ -50,16 +50,16 @@ Legacy data goes into the same tables as new data, converted to the new format. 
 
 ## Trial fields
 
-| Legacy | New |
-|---|---|
-| `trial` | Trial index |
-| `actualAnswer`, `userAnswer`, `isCongruent`, `isCorrect`, `score`, `isPractice` | Kept as Task-specific fields |
-| `responseTime` | Response time. On a timeout it becomes empty with `timed_out`. |
-| `submitted` | Kept as `legacy_submitted`. Never used as an onset or response time. |
-| `userID`, `studyId` | Dropped. They are carried by the Session and Study. |
-| (word shown on incongruent Trials) | Left empty, never guessed. |
-| (fixation, feedback, maximum response time) | Filled in as **intended** times from the Study's config. **Measured** times stay empty, because legacy never measured them. |
-| (logged onset) | Empty. |
+| Legacy                                                                          | New                                                                                                                         |
+| ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `trial`                                                                         | Trial index                                                                                                                 |
+| `actualAnswer`, `userAnswer`, `isCongruent`, `isCorrect`, `score`, `isPractice` | Kept as Task-specific fields                                                                                                |
+| `responseTime`                                                                  | Response time. On a timeout it becomes empty with `timed_out`.                                                              |
+| `submitted`                                                                     | Kept as `legacy_submitted`. Never used as an onset or response time.                                                        |
+| `userID`, `studyId`                                                             | Dropped. They are carried by the Session and Study.                                                                         |
+| (word shown on incongruent Trials)                                              | Left empty, never guessed.                                                                                                  |
+| (fixation, feedback, maximum response time)                                     | Filled in as **intended** times from the Study's config. **Measured** times stay empty, because legacy never measured them. |
+| (logged onset)                                                                  | Empty.                                                                                                                      |
 
 ## Dates, status and completion codes
 

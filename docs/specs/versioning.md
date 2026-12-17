@@ -21,17 +21,17 @@ Terms follow [GLOSSARY.md](../../GLOSSARY.md). Decisions: [ADR 0012](../adr/0012
 
 A Manifest pins everything a Task needs: one Bundle, one immutable config JSON, one published Content Version and, optionally, one published stimuliSource Version, under a Task name. The Task can be built from the Manifest alone, and the Manifest is the Task's provenance. It is created by a separate authenticated action. The platform validates the config, the Content Version and the stimuliSource Version against the schemas the Bundle declares, as one check. It contains:
 
-| Field | Answers |
-|---|---|
-| Task name and version number | Which line, and which version in it |
-| Commit and Bundle hash (via the Bundle) | Exactly which code ran |
-| Config JSON and config hash | Which parameters |
-| Content Version (id and hash) | Which instructions, items and translations |
-| stimuliSource Version (id and hash), or none | Which base stimuli data |
-| Manifest hash | One hash over the four hashes above |
-| Asset list (path, hash, size) | Which images |
-| Shared package and runtime versions | Which libraries |
-| Built at, built by | Who released it and when |
+| Field                                        | Answers                                    |
+| -------------------------------------------- | ------------------------------------------ |
+| Task name and version number                 | Which line, and which version in it        |
+| Commit and Bundle hash (via the Bundle)      | Exactly which code ran                     |
+| Config JSON and config hash                  | Which parameters                           |
+| Content Version (id and hash)                | Which instructions, items and translations |
+| stimuliSource Version (id and hash), or none | Which base stimuli data                    |
+| Manifest hash                                | One hash over the four hashes above        |
+| Asset list (path, hash, size)                | Which images                               |
+| Shared package and runtime versions          | Which libraries                            |
+| Built at, built by                           | Who released it and when                   |
 
 A Task is a named, linear line of Manifests. One Bundle can back many Manifests, including Manifests under different Task names, and one Content Version or stimuliSource Version can be pinned by many Manifests. A change to any pinned part is a new Manifest.
 

@@ -20,17 +20,17 @@ One correction to the ticket wording: the task metadata JSON does not use `compo
 
 All tables are created at startup with `CREATE TABLE IF NOT EXISTS` (`NE/src/db/Migration.go:15-39`). There is no migration tool; the only column migration is a hand-written `ALTER` for `organizations.supported_langs` (`Migration.go:41-62`). Schema changes elsewhere are manual SQL.
 
-| Entity | Table / model | Key fields | Source |
-|---|---|---|---|
-| Organization | `organizations` | `name`, `logo_path`, `supported_langs` JSON (default `['en','fr']`) | `NE/src/models/Organization.model.go:13-21` |
-| User (account holder) | `users` | `email` unique, bcrypt `password`, `role` enum `ADMIN/PARTICIPANT/GUEST/ORGANIZATION_MEMBER`, `organization_id` nullable, `lang`, `change_password_required` | `NE/src/models/User.model.go:9-23` |
-| CrowdsourcedUser | `crowdsourced_users` | PK `(participant_id, study_id)`, `completion_code`, `lang`. `participant_id` is a free string supplied by the participant (Prolific/MTurk id). No email stored | `NE/src/models/User.model.go:25-35`; purpose comment `NE/src/controllers/CrowdSourcedUser.controller.go:13-15` |
-| Task | `tasks` | `from_platform` enum `PSHARPLAB/SURVEYMONKEY/PAVLOVIA`, `task_type` enum `NAB/EXPERIMENTAL/QUESTIONNAIRE/CONSENT/INFO_DISPLAY`, `name`, `description`, `external_url`, `config` JSON | `NE/src/models/Task.model.go:16-27` |
-| Study | `studies` | `owner_id`, `internal_name`/`external_name`, `started`, `can_edit`, `consent` (FK to a `tasks` row), `deleted_at` (soft delete), `config` JSON, `snapshots` JSON | `NE/src/models/Study.model.go:9-27` |
-| StudyTask | `study_tasks` | PK `(study_id, task_order)`, `task_id`, per-study `config` JSON override | `NE/src/models/StudyTask.model.go:5-15` |
-| StudyUser | `study_users` | PK `(user_id, study_id)`, `current_task_index`, `has_accepted_consent`, `due_date`, `completion_code`, `lang`, `data` JSON | `NE/src/models/StudyUser.model.go:9-24` |
-| ParticipantData | `participant_data` | PK `(study_id, task_order, user_id)`, `participant_type` enum, `submitted_at`, `metadata` JSON object, `data` JSON array of trials | `NE/src/models/ParticipantData.model.go:17-29` |
-| FeedbackQuestionnaireResponse | `feedback_questionnaire_responses` | PK `(user_id, study_id)`; the table exists, but no route or controller references it (`NE/src/setup/Router.go:9-96` registers none) | `NE/src/models/FeedbackQuestionnaire.model.go:17-29` |
+| Entity                        | Table / model                      | Key fields                                                                                                                                                                           | Source                                                                                                         |
+| ----------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| Organization                  | `organizations`                    | `name`, `logo_path`, `supported_langs` JSON (default `['en','fr']`)                                                                                                                  | `NE/src/models/Organization.model.go:13-21`                                                                    |
+| User (account holder)         | `users`                            | `email` unique, bcrypt `password`, `role` enum `ADMIN/PARTICIPANT/GUEST/ORGANIZATION_MEMBER`, `organization_id` nullable, `lang`, `change_password_required`                         | `NE/src/models/User.model.go:9-23`                                                                             |
+| CrowdsourcedUser              | `crowdsourced_users`               | PK `(participant_id, study_id)`, `completion_code`, `lang`. `participant_id` is a free string supplied by the participant (Prolific/MTurk id). No email stored                       | `NE/src/models/User.model.go:25-35`; purpose comment `NE/src/controllers/CrowdSourcedUser.controller.go:13-15` |
+| Task                          | `tasks`                            | `from_platform` enum `PSHARPLAB/SURVEYMONKEY/PAVLOVIA`, `task_type` enum `NAB/EXPERIMENTAL/QUESTIONNAIRE/CONSENT/INFO_DISPLAY`, `name`, `description`, `external_url`, `config` JSON | `NE/src/models/Task.model.go:16-27`                                                                            |
+| Study                         | `studies`                          | `owner_id`, `internal_name`/`external_name`, `started`, `can_edit`, `consent` (FK to a `tasks` row), `deleted_at` (soft delete), `config` JSON, `snapshots` JSON                     | `NE/src/models/Study.model.go:9-27`                                                                            |
+| StudyTask                     | `study_tasks`                      | PK `(study_id, task_order)`, `task_id`, per-study `config` JSON override                                                                                                             | `NE/src/models/StudyTask.model.go:5-15`                                                                        |
+| StudyUser                     | `study_users`                      | PK `(user_id, study_id)`, `current_task_index`, `has_accepted_consent`, `due_date`, `completion_code`, `lang`, `data` JSON                                                           | `NE/src/models/StudyUser.model.go:9-24`                                                                        |
+| ParticipantData               | `participant_data`                 | PK `(study_id, task_order, user_id)`, `participant_type` enum, `submitted_at`, `metadata` JSON object, `data` JSON array of trials                                                   | `NE/src/models/ParticipantData.model.go:17-29`                                                                 |
+| FeedbackQuestionnaireResponse | `feedback_questionnaire_responses` | PK `(user_id, study_id)`; the table exists, but no route or controller references it (`NE/src/setup/Router.go:9-96` registers none)                                                  | `NE/src/models/FeedbackQuestionnaire.model.go:17-29`                                                           |
 
 How they relate:
 
@@ -51,10 +51,13 @@ Drift worth noting: `Platform.SURVEYMONKEY = 'SURVEYMONEKY'` (typo) at `AX/model
 Axon's type (`AX/pages/tasks/task-playables/task-player/task-player.component.ts:26-36`):
 
 ```ts
-interface ComponentMetadata { componentName: ComponentName; componentConfig: any; }
+interface ComponentMetadata {
+  componentName: ComponentName;
+  componentConfig: any;
+}
 interface SharplabTaskConfig {
-  taskConfig: { [key: string]: any };   // task-wide settings (e.g. counterBalanceGroups)
-  metadata: ComponentMetadata[];        // ordered list of "steps"
+  taskConfig: { [key: string]: any }; // task-wide settings (e.g. counterBalanceGroups)
+  metadata: ComponentMetadata[]; // ordered list of "steps"
 }
 ```
 
@@ -136,18 +139,18 @@ The controller binds the body and passes it straight through (`NE/src/controller
 
 ### Overwrite and loss risks (visible in the code)
 
-| # | Risk | Evidence |
-|---|---|---|
-| a | **`metadata` is overwritten, not merged, on every append.** If block 1 uploads `{wasSkipped:true}` and block 2 uploads `{}`, the flag is lost; the reverse sets it on the whole row. The skip filter queries this field (`JSON_EXTRACT(metadata,'$.wasSkipped')`, `ParticipantData.database.go:169-171`), so analysis depends on it | `:66-73`, `AX/.../task-player.component.ts:261` |
-| b | **`submitted_at` is only set at first insert**, never updated on append. The row timestamp is first-block time; later blocks only have per-trial client times | `:36-47` vs `:66-77` |
-| c | **Read-modify-write race.** Two concurrent POSTs for the same key (double click, retry after timeout, two tabs, or a refresh while a request is in flight) both read the same `data`; the second `UPDATE` overwrites the first and loses its trials. Two concurrent first inserts: one gets a PK violation and returns 500 | `:32-77`, PK at `ParticipantData.model.go:26` |
-| d | **Not idempotent.** A retried or duplicated POST appends the same trials twice. A participant who refreshes mid-task restarts from the saved index (`task-player.component.ts:93-104`, `task-manager.service.ts:98`); blocks already uploaded stay in the row and the re-run appends again. Trial numbers restart per component instance (`stroop.component.ts:78, 165`), so duplicates are not detectable by `(trial)` alone | `:62-65` |
-| e | **No run/attempt/block identity in the row.** Practice and real trials sit in one array, distinguished only by the trial field `isPractice` (`AX/models/ParticipantData.ts:31`) | schema `ParticipantData.model.go:17-29` |
-| f | **Panics are swallowed and return a zero status.** `defer recover()` logs and the function returns the zero `HTTPStatus` (`:24-28`), and the controller does `e.JSON(httpStatus.Status, ...)` (`controller :22`). A status of 0 is not a valid HTTP code (inference about echo/net/http behaviour; not exercised) | `:24-28` |
-| g | **Client can write for any user.** `userId`, `studyId` and `taskOrder` come from the body, not the JWT `id` set in middleware (`NE/src/setup/Server.go:124`); casbin only checks the role (see section 5) | `controller :17-21`, `Server.go:129-152` |
-| h | **Full payload is logged** with `Printf("%+v", participantData)`, including every trial (`database.go:22-23`), despite a commit titled "removed verbose logging" (`git log` on that file: `1288dc1`). The comment at `:84-85` says to uncomment for more logging, but `:23` already prints it | `:22-23` |
-| i | **Study task re-save deletes `study_tasks` rows** (`NE/src/database/Study.Database.go:221`). With the FK from `participant_data` and no `ON DELETE` rule, this fails once data exists (inference: MySQL default `RESTRICT`). The guard is `can_edit`, and the service reads `study.CanEdit` from the client body (`NE/src/services/Study.service.go:124`), not from the DB row (`:119-122` sets it only when `Started`) | cited lines |
-| j | Reordering `task_order` would silently re-key participant data because `task_order` is part of the PK and the FK cascades updates (`ParticipantData.model.go:26-27`). Only the `can_edit` flag prevents it | same |
+| #   | Risk                                                                                                                                                                                                                                                                                                                                                                                                                          | Evidence                                        |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| a   | **`metadata` is overwritten, not merged, on every append.** If block 1 uploads `{wasSkipped:true}` and block 2 uploads `{}`, the flag is lost; the reverse sets it on the whole row. The skip filter queries this field (`JSON_EXTRACT(metadata,'$.wasSkipped')`, `ParticipantData.database.go:169-171`), so analysis depends on it                                                                                           | `:66-73`, `AX/.../task-player.component.ts:261` |
+| b   | **`submitted_at` is only set at first insert**, never updated on append. The row timestamp is first-block time; later blocks only have per-trial client times                                                                                                                                                                                                                                                                 | `:36-47` vs `:66-77`                            |
+| c   | **Read-modify-write race.** Two concurrent POSTs for the same key (double click, retry after timeout, two tabs, or a refresh while a request is in flight) both read the same `data`; the second `UPDATE` overwrites the first and loses its trials. Two concurrent first inserts: one gets a PK violation and returns 500                                                                                                    | `:32-77`, PK at `ParticipantData.model.go:26`   |
+| d   | **Not idempotent.** A retried or duplicated POST appends the same trials twice. A participant who refreshes mid-task restarts from the saved index (`task-player.component.ts:93-104`, `task-manager.service.ts:98`); blocks already uploaded stay in the row and the re-run appends again. Trial numbers restart per component instance (`stroop.component.ts:78, 165`), so duplicates are not detectable by `(trial)` alone | `:62-65`                                        |
+| e   | **No run/attempt/block identity in the row.** Practice and real trials sit in one array, distinguished only by the trial field `isPractice` (`AX/models/ParticipantData.ts:31`)                                                                                                                                                                                                                                               | schema `ParticipantData.model.go:17-29`         |
+| f   | **Panics are swallowed and return a zero status.** `defer recover()` logs and the function returns the zero `HTTPStatus` (`:24-28`), and the controller does `e.JSON(httpStatus.Status, ...)` (`controller :22`). A status of 0 is not a valid HTTP code (inference about echo/net/http behaviour; not exercised)                                                                                                             | `:24-28`                                        |
+| g   | **Client can write for any user.** `userId`, `studyId` and `taskOrder` come from the body, not the JWT `id` set in middleware (`NE/src/setup/Server.go:124`); casbin only checks the role (see section 5)                                                                                                                                                                                                                     | `controller :17-21`, `Server.go:129-152`        |
+| h   | **Full payload is logged** with `Printf("%+v", participantData)`, including every trial (`database.go:22-23`), despite a commit titled "removed verbose logging" (`git log` on that file: `1288dc1`). The comment at `:84-85` says to uncomment for more logging, but `:23` already prints it                                                                                                                                 | `:22-23`                                        |
+| i   | **Study task re-save deletes `study_tasks` rows** (`NE/src/database/Study.Database.go:221`). With the FK from `participant_data` and no `ON DELETE` rule, this fails once data exists (inference: MySQL default `RESTRICT`). The guard is `can_edit`, and the service reads `study.CanEdit` from the client body (`NE/src/services/Study.service.go:124`), not from the DB row (`:119-122` sets it only when `Started`)       | cited lines                                     |
+| j   | Reordering `task_order` would silently re-key participant data because `task_order` is part of the PK and the FK cascades updates (`ParticipantData.model.go:26-27`). Only the `can_edit` flag prevents it                                                                                                                                                                                                                    | same                                            |
 
 Server-side progress guard: `UpdateStudyUser` allows the index to move only if a `participant_data` row exists for the current index (`NE/src/services/StudyUser.service.go:91-96, 108-125`). Two weaknesses: it checks for existence of any row, so one uploaded block passes even if later blocks are not finished; and when it allows the change it ignores the client's number and sets `index + 1` (`:95`). Crowdsourced progress has no server check at all (the TODO at `CrowdSourcedUser.service.go:79` says as much).
 
@@ -222,15 +225,15 @@ Everything below is browser JavaScript timing in the Angular zone; nothing is me
 
 ## 8. Pain-point summary (for downstream tickets)
 
-| Area | Finding | Section |
-|---|---|---|
-| Upload | Append-with-overwrite on a single JSON row; metadata overwritten; no idempotency; race window; no run/block identity | 4 |
-| Provenance | Task rows mutate in place via SQL scripts; snapshot is the only version record; participant rows do not record which snapshot, code build, counterbalance group or stimuli were used | 2, 3, 4 |
-| Task coupling | Task logic lives in Angular components bound to DI and a hard-coded name map; config is opaque JSON with no schema or version | 2, 3 |
-| Timing | `Date.now` and `setTimeout` only; timer starts before paint; timeout RT is a constant; fixed loader delays; mixed client/server clocks | 6 |
-| Errors | One error page, swallowed 401s, generic messages, no retry or local buffering, panics recovered to zero values | 7 |
-| Access | Route-level casbin plus uneven object-level checks; client-supplied user ids; stubbed route guard; no audit | 5 |
-| Resume | Crowdsourced participants cannot resume; account-holder progress trusts "any row exists" | 3, 4 |
+| Area          | Finding                                                                                                                                                                              | Section |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
+| Upload        | Append-with-overwrite on a single JSON row; metadata overwritten; no idempotency; race window; no run/block identity                                                                 | 4       |
+| Provenance    | Task rows mutate in place via SQL scripts; snapshot is the only version record; participant rows do not record which snapshot, code build, counterbalance group or stimuli were used | 2, 3, 4 |
+| Task coupling | Task logic lives in Angular components bound to DI and a hard-coded name map; config is opaque JSON with no schema or version                                                        | 2, 3    |
+| Timing        | `Date.now` and `setTimeout` only; timer starts before paint; timeout RT is a constant; fixed loader delays; mixed client/server clocks                                               | 6       |
+| Errors        | One error page, swallowed 401s, generic messages, no retry or local buffering, panics recovered to zero values                                                                       | 7       |
+| Access        | Route-level casbin plus uneven object-level checks; client-supplied user ids; stubbed route guard; no audit                                                                          | 5       |
+| Resume        | Crowdsourced participants cannot resume; account-holder progress trusts "any row exists"                                                                                             | 3, 4    |
 
 ## 9. Not covered / unverified
 

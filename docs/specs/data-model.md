@@ -5,17 +5,20 @@ Terms follow [GLOSSARY.md](../../GLOSSARY.md). Decisions: [ADR 0016](../adr/0016
 ## Tables
 
 **People and organizations**
+
 - `organizations`: id, name.
 - `users`: the generic table for anyone who logs in. Columns: id, email, credentials, `is_platform_admin`, `organization_id` and `organization_role` (Admin, Member or Guest). The Organization columns are empty for the Platform Administrator and for a future account-based Participant. One Organization per Researcher in v1.
 - `non_account_participants`: id (internal, hidden), `study_id`, `external_id`, entry source, created_at. Unique on (`study_id`, `external_id`). No credentials and no link to `users`.
 
 **Studies**
+
 - `studies`: id, `organization_id`, created_by, name, studyLanguage (preselected at entry), status (open, closed to new, closed), draft Step list (one JSON list, checked by Zod on every save, with a version number so a save over someone else's change is refused with "please reload"), `current_snapshot_id`. Changing `current_snapshot_id` affects only new Sessions.
 - `study_members`: `study_id`, `user_id`, added_by, added_at. The creator is added when the Study is created. See [access.md](access.md).
 - `study_snapshots`: id, `study_id`, created_at, created_by. Immutable.
 - `snapshot_steps`: `snapshot_id`, position, `manifest_id`, allowed languages (optional; empty means every language in the Content Version), counterbalance assignment (strategy and its settings, if the Task has conditions), other metadata. Content and stimuliSource come through the Manifest. Immutable.
 
 **Sessions and data**
+
 - `sessions`: id, `non_account_participant_id` (unique, so one Session per Participant), `snapshot_id`, status, `is_test`, started_at, completed_at, completion code. The next Step is derived (the first Step in the Snapshot with no completed StepRun), not stored.
 - `session_snapshot_moves`: `session_id`, from and to snapshot, moved_by, moved_at, reason. Only an Organization Admin can move a Session, and the move is also an audit-log entry. A Session that has moved is marked as spanning Snapshots and exports flag it.
 - `step_runs`: server-issued id, `session_id`, Step position, status (started, completed or `integrity_failed`; abandoned is worked out from the last activity, not stored), started_at, finished_at, a wall-clock anchor for its relative timestamps, the final tally sent by the client (Trial count and highest contiguous index), and the Provenance Record: Study Snapshot, `manifest_id` (which gives the Content Version and stimuliSource Version), stepLanguage (the language actually used, ADR 0022), package and runtime versions, seed, counterbalance condition, attested Bundle hash and a mismatch flag. Also the current lease number, a provenance source (recorded, or assigned by migration), and for migrated StepRuns an irregular flag, a skipped flag and the legacy study id and task slot. Immutable once written.
@@ -26,6 +29,7 @@ Terms follow [GLOSSARY.md](../../GLOSSARY.md). Decisions: [ADR 0016](../adr/0016
 - `event_archive`: id, `step_run_id`, received_at, idempotency key, raw payload. Append-only.
 
 **Audit**
+
 - `audit_log`: id, at, `actor_user_id`, action, `organization_id`, `study_id` (if any), target type and internal target id, details JSON. Insert-only. Never holds an external id. Entries outlive what they describe. See [access.md](access.md).
 
 ## Rules
