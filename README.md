@@ -6,7 +6,7 @@ This is a pnpm workspace run with Turborepo. Right now every app and package is 
 
 ## Quick start
 
-You need Node 24 (the version is in `.nvmrc`, so `fnm use` or `nvm use` picks it up) and pnpm through corepack.
+You need Node 24 (the version is in `.nvmrc`, so `fnm use` or `nvm use` picks it up) and pnpm through corepack. Corepack is a tool that ships with Node and installs the exact pnpm version named in `package.json`, so everyone uses the same one.
 
 ```sh
 corepack enable
