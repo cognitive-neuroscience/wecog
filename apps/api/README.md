@@ -14,7 +14,7 @@ Domain folders will go in `src/` (`studies`, `sessions`, `step-runs`, `manifests
 
 ## Applies
 
-ADRs 0001, 0002, 0005, 0006, 0011, 0014, 0015, 0016, 0017, 0019, 0020, 0021, 0022. Specs: data-model, provenance, reliability, access.
+ADRs 0001, 0002, 0005, 0006, 0008, 0011, 0012 (which replaces 0007), 0014, 0015, 0016, 0017, 0019, 0020, 0021, 0022. Specs: data-model, provenance, reliability, access.
 
 ## Do not
 
