@@ -5,7 +5,9 @@ The Fastify API server. It owns all writes to the database, writes the Provenanc
 Right now it only has `GET /health`.
 
 - `src/app.ts` builds the Fastify app. Tests call `buildApp()` and use `app.inject`, so no port is opened.
-- `src/server.ts` starts it on `PORT` (default 3000).
+- `src/server.ts` starts it. `src/config.ts` reads where it listens from two environment variables:
+  - `PORT`: default 3000. Anything that is not a whole number from 1 to 65535 stops the server with an error.
+  - `HOST`: default `127.0.0.1`, so only this machine can reach it. Set `HOST=0.0.0.0` to accept outside connections, for example in a container.
 - `pnpm dev` runs it with `tsx watch`. `pnpm build` bundles it into `dist/` with tsdown, and `pnpm start` runs the bundle.
 
 Domain folders will go in `src/` (`studies`, `sessions`, `step-runs`, `manifests`, `access`, `audit`, `exports`, `db`), each holding its routes, rules, queries and tests.
