@@ -8,7 +8,7 @@ Run from the repo root: `pnpm install`, `pnpm dev`, `pnpm build`, `pnpm lint`, `
 
 ## Design docs
 
-The ADRs, specs, architecture doc and glossary live outside this repo, in the Google Drive folder `Nick Work/Clients/Sharplab/Projects/wecog2.0` (`docs/architecture.md`, `docs/adr/`, `docs/specs/`, `GLOSSARY.md`). Read the ones a change touches before changing code. Name things with the glossary's words.
+The ADRs, specs, architecture doc and glossary live outside this repo, in the Google Drive folder `Nick Work/Clients/Sharplab/Projects/wecog2.0`. Inside it are `docs/architecture.md`, `docs/adr/` and `docs/specs/`, and `GLOSSARY.md` sits at the folder root, not in `docs/`. Read the ones a change touches before changing code. Name things with the glossary's words.
 
 ## Layout
 
@@ -33,3 +33,5 @@ Every app and package has a README saying what lives there, which ADRs and specs
 ## Packages
 
 Internal packages export their TypeScript source (`exports` points at `src/index.ts`). Vite and Vitest compile it directly, and the API build bundles it with tsdown. Packages have no build step.
+
+The `transit` task in `turbo.json` does nothing itself. `lint`, `typecheck` and `test` depend on it so a package re-runs them when a package it uses changes, without waiting for a build.
