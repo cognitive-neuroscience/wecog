@@ -1,0 +1,25 @@
+{
+  "name": "@wecog/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsdown",
+    "start": "node dist/server.mjs",
+    "lint": "eslint .",
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@wecog/shared": "workspace:*",
+    "fastify": "^5.12.10"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "tsdown": "^0.23.10",
+    "tsx": "^4.23.16",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

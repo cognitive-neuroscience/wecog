@@ -1,0 +1,1020 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>PROTOTYPE: wecog2.0 Participant and Researcher flows</title>
+    <style>
+      :root {
+        --accent: #2457d6;
+        --ink: #1d2330;
+        --muted: #6b7385;
+        --line: #e3e6ee;
+        --bg: #f7f8fb;
+        --warn: #b54708;
+        --bad: #b42318;
+        --good: #067647;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          15px/1.5 system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+        color: var(--ink);
+        background: var(--bg);
+      }
+      header {
+        padding: 24px 32px 8px;
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+      h1 {
+        font-size: 22px;
+        margin: 0 0 4px;
+      }
+      h2 {
+        font-size: 16px;
+        margin: 0 0 10px;
+      }
+      h3 {
+        font-size: 14px;
+        margin: 14px 0 6px;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      .tag {
+        display: inline-block;
+        background: #fff3e0;
+        color: var(--warn);
+        border: 1px solid #f5c58a;
+        border-radius: 4px;
+        padding: 1px 8px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      main {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 8px 32px 48px;
+      }
+      .tabs {
+        display: flex;
+        gap: 6px;
+        margin: 12px 0 16px;
+      }
+      .tabs button {
+        border: 1px solid var(--line);
+        background: #fff;
+        padding: 8px 14px;
+        border-radius: 6px;
+        cursor: pointer;
+        font: inherit;
+      }
+      .tabs button.on {
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1.1fr 1fr;
+        gap: 20px;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 16px 18px;
+      }
+      .screen {
+        border: 2px solid var(--ink);
+        border-radius: 12px;
+        min-height: 330px;
+        padding: 0;
+        overflow: hidden;
+        background: #fff;
+      }
+      .screen .bar {
+        background: #eef1f7;
+        padding: 8px 14px;
+        font-size: 13px;
+        color: var(--muted);
+        display: flex;
+        justify-content: space-between;
+      }
+      .screen .body {
+        padding: 22px 26px;
+      }
+      .screen .big {
+        font-size: 44px;
+        font-weight: 700;
+        text-align: center;
+        letter-spacing: 0.05em;
+        margin: 30px 0;
+      }
+      .screen button,
+      .btnrow button,
+      .steps button {
+        font: inherit;
+        padding: 7px 13px;
+        border-radius: 6px;
+        border: 1px solid var(--accent);
+        background: #fff;
+        color: var(--accent);
+        cursor: pointer;
+        margin: 3px 4px 3px 0;
+      }
+      .screen button.primary,
+      .steps button.next {
+        background: var(--accent);
+        color: #fff;
+      }
+      button:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+      }
+      .state dl {
+        display: grid;
+        grid-template-columns: 170px 1fr;
+        gap: 4px 10px;
+        margin: 0;
+        font-size: 14px;
+      }
+      .state dt {
+        color: var(--muted);
+      }
+      .state dd {
+        margin: 0;
+      }
+      .changed {
+        background: #fff6c7;
+        border-radius: 3px;
+        padding: 0 3px;
+      }
+      .note {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .what {
+        margin-top: 10px;
+        padding: 8px 10px;
+        background: #f0f4ff;
+        border-radius: 6px;
+        font-size: 14px;
+      }
+      .principles li {
+        margin-bottom: 6px;
+      }
+      .q {
+        border-left: 3px solid var(--warn);
+        padding: 4px 10px;
+        margin: 8px 0;
+        background: #fffaf3;
+        font-size: 14px;
+      }
+      .steps ol {
+        padding-left: 20px;
+      }
+      .steps li.done {
+        color: var(--muted);
+        text-decoration: line-through;
+      }
+      .steps li.cur {
+        font-weight: 600;
+      }
+      input[type="text"] {
+        font: inherit;
+        padding: 6px 8px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        width: 200px;
+      }
+      .pill {
+        display: inline-block;
+        padding: 1px 8px;
+        border-radius: 10px;
+        font-size: 12px;
+        border: 1px solid var(--line);
+      }
+      .ok {
+        color: var(--good);
+      }
+      .bad {
+        color: var(--bad);
+      }
+      .warn {
+        color: var(--warn);
+      }
+      .code {
+        font-family: ui-monospace, Menlo, monospace;
+        font-size: 20px;
+        background: #f2f4f8;
+        padding: 6px 12px;
+        border-radius: 6px;
+        display: inline-block;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <span class="tag">PROTOTYPE · throwaway · not production</span>
+      <h1>wecog2.0: how the Participant and Researcher flows should feel</h1>
+      <p class="note">
+        Question this answers:
+        <b
+          >what should Participants see for progress, language, consent and
+          errors, and what steps does a Researcher go through to set up and run
+          a Study?</b
+        >
+        Click the buttons on the right to push the flow through awkward cases
+        (dropped connection, crash, coming back on another device, the Study
+        closing). Every rule shown is a <b>proposal</b> (see the Principles
+        tab). Nothing is saved, and reloading the page resets it.
+      </p>
+      <div class="tabs" id="tabs"></div>
+    </header>
+    <main id="main"></main>
+
+    <script>
+      /* ================= PURE LOGIC (liftable) ================= */
+      const STEPS = [
+        { key: "consent", name: { en: "Consent", fr: "Consentement" } },
+        {
+          key: "info",
+          name: { en: "About this study", fr: "À propos de l’étude" },
+        },
+        {
+          key: "stroop",
+          name: { en: "Colour game", fr: "Jeu des couleurs" },
+          blocks: [
+            { name: { en: "Practice", fr: "Pratique" }, trials: 15 },
+            { name: { en: "Main round", fr: "Partie principale" }, trials: 60 },
+          ],
+        },
+      ];
+
+      function code(seed) {
+        const a = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+        let s = "";
+        let x = seed * 9301 + 49297;
+        for (let i = 0; i < 8; i++) {
+          x = (x * 9301 + 49297) % 233280;
+          s += a[x % a.length];
+          if (i === 3) s += "-";
+        }
+        return s;
+      }
+
+      function initialParticipant(languageModel) {
+        return {
+          languageModel, // 'fixed' (Study sets it) or 'choose' (Participant picks from offered)
+          studyOpen: true,
+          screen: "entry",
+          lang: "en",
+          externalId: "",
+          session: null, // { stepIndex, block, attempt, trial, confirmedBlocks }
+          online: true,
+          unconfirmed: 0, // Trials recorded but not yet confirmed by the server
+          device: "laptop",
+          tabOpen: true,
+          refCode: null,
+          completionCode: null,
+          consent: null,
+          message: "Start: the Participant opens the Study link.",
+          seq: 1,
+        };
+      }
+
+      function curStep(s) {
+        return s.session ? STEPS[s.session.stepIndex] : null;
+      }
+
+      function participantReducer(s, a) {
+        s = JSON.parse(JSON.stringify(s));
+        s.seq++;
+        const sess = s.session;
+        switch (a.type) {
+          case "pickLanguage":
+            if (s.screen !== "entry" && s.screen !== "welcomeBack") {
+              s.message =
+                "Language can only be picked on the entry screen. It is fixed once the Session starts, because each StepRun records its stepLanguage.";
+              return s;
+            }
+            s.lang = a.lang;
+            s.message = `Language set to ${a.lang === "en" ? "English" : "French"}. The platform's own buttons switch too (interfaceLanguage follows it).`;
+            return s;
+          case "enter":
+            if (!s.studyOpen && !sess) {
+              s.screen = "closed";
+              s.message =
+                "The Study is closed, so new Participants are turned away politely.";
+              return s;
+            }
+            s.tabOpen = true;
+            if (sess) {
+              if (a.device !== s.device) {
+                s.device = a.device;
+                s.unconfirmed = 0;
+                s.message =
+                  "Returned on a different device. The server issues a new lease, so anything still buffered on the old device is rejected (kept in the archive). The unfinished Block restarts as a new attempt.";
+              } else if (s.unconfirmed > 0 && s.online) {
+                s.unconfirmed = 0;
+                s.message =
+                  "Returned in the same browser. The buffered Trials are sent and confirmed first.";
+              } else
+                s.message = "Returned. The server works out where they were.";
+              if (
+                STEPS[sess.stepIndex].blocks &&
+                sess.trial > 0 &&
+                sess.trial < STEPS[sess.stepIndex].blocks[sess.block].trials
+              ) {
+                sess.trial = 0;
+                sess.attempt++;
+                s.message +=
+                  " They restart the current Block from its start (earlier Trials of it are kept, marked superseded).";
+              }
+              s.screen = "welcomeBack";
+              return s;
+            }
+            s.externalId = a.id || "PROLIFIC_5f2a";
+            s.session = {
+              stepIndex: 0,
+              block: 0,
+              attempt: 1,
+              trial: 0,
+              confirmedBlocks: 0,
+            };
+            s.screen = "consent";
+            s.message =
+              "New Participant: a Session starts with the first Step, consent.";
+            return s;
+          case "resume":
+            s.screen = screenForStep(s);
+            s.message = "Continue where they left off.";
+            return s;
+          case "agree":
+            if (s.screen !== "consent") return s;
+            s.consent = "agreed";
+            sess.stepIndex = 1;
+            s.screen = "info";
+            s.message = "Consent agreed. That is saved as the consent StepRun.";
+            return s;
+          case "decline":
+            if (s.screen !== "consent") return s;
+            s.consent = "declined";
+            s.screen = "declined";
+            s.message =
+              "Consent declined. Only the decision is saved. They get a way back to the recruiting site.";
+            return s;
+          case "next":
+            if (s.screen !== "info") return s;
+            sess.stepIndex = 2;
+            sess.block = 0;
+            sess.trial = 0;
+            s.screen = "blockIntro";
+            s.message =
+              "On to the Task. Instructions come first, and progress is shown here, not during Trials.";
+            return s;
+          case "startBlock":
+            if (s.screen !== "blockIntro") return s;
+            s.screen = "task";
+            s.message =
+              "Trials running. No progress bar or buttons on screen, to avoid distraction and timing noise.";
+            return s;
+          case "doTrials": {
+            if (s.screen !== "task") return s;
+            const blk = STEPS[2].blocks[sess.block];
+            const n = Math.min(a.n, blk.trials - sess.trial);
+            sess.trial += n;
+            s.unconfirmed += n;
+            if (s.online) s.unconfirmed = 0;
+            s.message = s.online
+              ? `${n} Trials done. Batches sent and confirmed silently.`
+              : `${n} Trials done while offline. They wait in the local buffer (${s.unconfirmed} unconfirmed). The Participant sees nothing yet.`;
+            if (sess.trial >= blk.trials) {
+              if (s.unconfirmed > 0) {
+                s.screen = "reconnecting";
+                s.message =
+                  'Block finished, but its data is not confirmed. The Task waits here on a calm "reconnecting" screen.';
+              } else {
+                sess.confirmedBlocks++;
+                s.screen = sess.block === 0 ? "blockBreak" : "finishing";
+                s.message =
+                  "Block finished and confirmed. It is now a safe resume point.";
+                if (s.screen === "finishing") return finish(s);
+              }
+            }
+            return s;
+          }
+          case "continueBlock":
+            if (s.screen !== "blockBreak") return s;
+            sess.block = 1;
+            sess.trial = 0;
+            sess.attempt = 1;
+            s.screen = "blockIntro";
+            s.message = "On to the main round.";
+            return s;
+          case "goOffline":
+            s.online = false;
+            s.message =
+              "Connection lost. Mid-Block, the Task keeps going and data waits in the buffer.";
+            return s;
+          case "goOnline":
+            s.online = true;
+            if (s.unconfirmed > 0) {
+              s.message = `Back online. ${s.unconfirmed} buffered Trials sent and confirmed.`;
+              s.unconfirmed = 0;
+            } else s.message = "Back online.";
+            if (s.screen === "reconnecting") {
+              sess.confirmedBlocks++;
+              if (sess.block === 0) s.screen = "blockBreak";
+              else return finish(s);
+            }
+            return s;
+          case "crash":
+            if (s.screen !== "task") {
+              s.message = "A crash only matters while a Task is running.";
+              return s;
+            }
+            s.refCode = code(s.seq);
+            s.screen = "cantContinue";
+            s.message =
+              'The Task crashed. The Participant sees "can’t continue" with a short reference code. The error goes to the event log and Sentry with the StepRun id.';
+            return s;
+          case "retryBlock":
+            if (s.screen !== "cantContinue") return s;
+            sess.trial = 0;
+            sess.attempt++;
+            s.screen = "blockIntro";
+            s.message = "Retry: the Block restarts as a new attempt.";
+            return s;
+          case "closeTab":
+            s.tabOpen = false;
+            s.screen = "gone";
+            s.message = s.unconfirmed
+              ? `Tab closed with ${s.unconfirmed} Trials still buffered on this device.`
+              : "Tab closed. Nothing is lost: the last confirmed Block is the resume point.";
+            return s;
+          case "researcherCloses":
+            s.studyOpen = false;
+            s.message =
+              "The Researcher closed the Study. Proposal: people already in a Session can still finish, and new people are turned away.";
+            return s;
+          case "researcherOpens":
+            s.studyOpen = true;
+            s.message = "Study open again.";
+            return s;
+        }
+        return s;
+      }
+      function finish(s) {
+        s.session.stepIndex = 3;
+        if (s.online && s.unconfirmed === 0) {
+          s.completionCode = code(s.seq + 7);
+          s.screen = "complete";
+          s.message =
+            "The server checked every StepRun’s final tally, then issued the completion code.";
+        } else {
+          s.screen = "reconnecting";
+          s.message =
+            "Finished, but waiting for confirmation before the completion code can be shown.";
+        }
+        return s;
+      }
+      function screenForStep(s) {
+        const i = s.session.stepIndex;
+        if (i >= 3) return "complete";
+        return ["consent", "info", "blockIntro"][i];
+      }
+
+      /* Researcher setup */
+      function initialResearcher() {
+        return {
+          name: "Stroop pilot",
+          languages: ["en"],
+          draft: [],
+          snapshot: 0,
+          status: "draft",
+          previewed: false,
+          link: null,
+          problems: [],
+          message: "A new Study starts as a draft.",
+          counts: { inProgress: 0, abandoned: 0, completed: 0 },
+        };
+      }
+      const LIB = {
+        consent: { name: "Consent form", langs: ["en", "fr"] },
+        info: { name: "Info display", langs: ["en", "fr"] },
+        stroop: { name: "Stroop", langs: ["en", "fr"] },
+        newq: { name: "New questionnaire (English only)", langs: ["en"] },
+      };
+      function researcherReducer(s, a) {
+        s = JSON.parse(JSON.stringify(s));
+        switch (a.type) {
+          case "addStep":
+            s.draft.push(a.key);
+            s.previewed = false;
+            s.message = `Added Step: ${LIB[a.key].name}, pinned to its exact Manifest.`;
+            return s;
+          case "removeLast":
+            s.draft.pop();
+            s.previewed = false;
+            s.message = "Removed the last Step.";
+            return s;
+          case "toggleFrench":
+            s.languages = s.languages.includes("fr") ? ["en"] : ["en", "fr"];
+            s.message = `Study languages: ${s.languages.join(", ")}.`;
+            return s;
+          case "preview":
+            if (!s.draft.length) {
+              s.message = "Nothing to preview yet.";
+              return s;
+            }
+            s.previewed = true;
+            s.message =
+              "Preview runs the real flow as a test Session. Its data is marked as test and left out of exports.";
+            return s;
+          case "publish": {
+            s.problems = [];
+            if (!s.draft.length) s.problems.push("Add at least one Step.");
+            s.draft.forEach((k, i) =>
+              s.languages.forEach((l) => {
+                if (!LIB[k].langs.includes(l))
+                  s.problems.push(
+                    `Step ${i + 1} (${LIB[k].name}) has no ${l === "fr" ? "French" : "English"} text.`,
+                  );
+              }),
+            );
+            if (s.problems.length) {
+              s.message =
+                "Publish blocked. Each problem says exactly what to fix.";
+              return s;
+            }
+            s.snapshot++;
+            s.message =
+              `Published Snapshot ${s.snapshot}. It is frozen. New Sessions use it, and people already in a Session stay on theirs.` +
+              (s.previewed
+                ? ""
+                : " (Proposal: warn, but allow, if it was not previewed first.)");
+            return s;
+          }
+          case "open":
+            if (!s.snapshot) {
+              s.message = "Publish a Snapshot before opening the Study.";
+              return s;
+            }
+            s.status = "open";
+            s.link =
+              "https://wecog.example/s/" +
+              code(5).replace("-", "").slice(0, 8) +
+              "?pid={{PROLIFIC_PID}}";
+            s.message = "Open. The link is ready to paste into Prolific.";
+            return s;
+          case "simulate":
+            if (s.status !== "open") {
+              s.message = "The Study is not open.";
+              return s;
+            }
+            s.counts.inProgress += 3;
+            s.counts.completed += 5;
+            s.counts.abandoned += 1;
+            s.message =
+              "Participants are coming in. The dashboard shows three states.";
+            return s;
+          case "close":
+            s.status = "closed";
+            s.message =
+              "Closed. New people are turned away, and people already in a Session can finish (proposal).";
+            return s;
+        }
+        return s;
+      }
+
+      /* ================= PAGE (throwaway) ================= */
+      const T = {
+        en: {
+          step: "Step",
+          of: "of",
+          agree: "I agree",
+          decline: "I do not agree",
+          next: "Next",
+          start: "Start",
+          cont: "Continue",
+          welcome: "Welcome back",
+          resumeAt: "You’ll continue at",
+          recon: "Reconnecting…",
+          safe: "Your progress is saved. Please keep this page open. We’ll continue as soon as the connection is back.",
+          cant: "Sorry, this can’t continue right now.",
+          ref: "If you contact the researcher, give them this code:",
+          retry: "Try this part again",
+          done: "All done, thank you!",
+          yourcode: "Your completion code",
+          back: "Return to Prolific",
+          copy: "Copy",
+          closed: "This study is no longer taking new participants.",
+          declined:
+            "You chose not to take part. Nothing else will be recorded.",
+          idlabel: "Your Prolific ID",
+          fixation: "+",
+          practiceDone: "Practice done. Next is the main round.",
+          lang: "Language",
+        },
+        fr: {
+          step: "Étape",
+          of: "sur",
+          agree: "J’accepte",
+          decline: "Je refuse",
+          next: "Suivant",
+          start: "Commencer",
+          cont: "Continuer",
+          welcome: "Bon retour",
+          resumeAt: "Vous reprendrez à",
+          recon: "Reconnexion…",
+          safe: "Vos progrès sont enregistrés. Gardez cette page ouverte. Nous reprendrons dès le retour de la connexion.",
+          cant: "Désolé, impossible de continuer pour le moment.",
+          ref: "Si vous contactez le chercheur, donnez-lui ce code :",
+          retry: "Réessayer cette partie",
+          done: "Terminé, merci !",
+          yourcode: "Votre code de fin",
+          back: "Retour à Prolific",
+          copy: "Copier",
+          closed: "Cette étude n’accepte plus de participants.",
+          declined:
+            "Vous avez choisi de ne pas participer. Rien d’autre ne sera enregistré.",
+          idlabel: "Votre identifiant Prolific",
+          fixation: "+",
+          practiceDone: "Pratique terminée. Voici la partie principale.",
+          lang: "Langue",
+        },
+      };
+
+      let tab = "participant",
+        P = initialParticipant("choose"),
+        R = initialResearcher(),
+        prevP = P,
+        prevR = R,
+        guide = null;
+      const TABS = {
+        participant: "Participant flow",
+        researcher: "Researcher setup",
+        principles: "Principles and open questions",
+      };
+
+      function dispatchP(a) {
+        prevP = P;
+        P = participantReducer(P, a);
+        render();
+      }
+      function dispatchR(a) {
+        prevR = R;
+        R = researcherReducer(R, a);
+        render();
+      }
+
+      const SCENARIOS = [
+        {
+          name: "Happy path",
+          desc: "A new Participant agrees, does both Blocks with no trouble and gets their code. Watch where progress shows and where it hides.",
+          steps: [
+            ["Open link and enter id", { type: "enter", device: "laptop" }],
+            ["Agree to consent", { type: "agree" }],
+            ["Next", { type: "next" }],
+            ["Start practice", { type: "startBlock" }],
+            ["Do all 15 practice Trials", { type: "doTrials", n: 15 }],
+            ["Continue", { type: "continueBlock" }],
+            ["Start main round", { type: "startBlock" }],
+            ["Do all 60 main Trials", { type: "doTrials", n: 60 }],
+          ],
+        },
+        {
+          name: "Wi-Fi drops mid-Block",
+          desc: "The connection drops partway through. The Task keeps going, and only at the Block’s end does the Participant see a calm pause screen.",
+          steps: [
+            ["Enter", { type: "enter", device: "laptop" }],
+            ["Agree", { type: "agree" }],
+            ["Next", { type: "next" }],
+            ["Start practice", { type: "startBlock" }],
+            ["Do 5 Trials", { type: "doTrials", n: 5 }],
+            ["Lose connection", { type: "goOffline" }],
+            ["Do the last 10 Trials", { type: "doTrials", n: 10 }],
+            ["Connection comes back", { type: "goOnline" }],
+          ],
+        },
+        {
+          name: "Leaves, returns on phone",
+          desc: "They close the laptop halfway through the main round and come back on a phone. Watch the lease and the Block restart.",
+          steps: [
+            ["Enter", { type: "enter", device: "laptop" }],
+            ["Agree", { type: "agree" }],
+            ["Next", { type: "next" }],
+            ["Start practice", { type: "startBlock" }],
+            ["Finish practice", { type: "doTrials", n: 15 }],
+            ["Continue", { type: "continueBlock" }],
+            ["Start main", { type: "startBlock" }],
+            ["Lose connection", { type: "goOffline" }],
+            ["Do 20 Trials offline", { type: "doTrials", n: 20 }],
+            ["Close the tab", { type: "closeTab" }],
+            ["Connection back", { type: "goOnline" }],
+            ["Return on phone", { type: "enter", device: "phone" }],
+            ["Continue", { type: "resume" }],
+          ],
+        },
+        {
+          name: "Task crashes",
+          desc: 'A bug crashes the Task. No scary "Error". A reference code and a retry.',
+          steps: [
+            ["Enter", { type: "enter", device: "laptop" }],
+            ["Agree", { type: "agree" }],
+            ["Next", { type: "next" }],
+            ["Start practice", { type: "startBlock" }],
+            ["Do 7 Trials", { type: "doTrials", n: 7 }],
+            ["Task crashes", { type: "crash" }],
+            ["Retry this part", { type: "retryBlock" }],
+          ],
+        },
+        {
+          name: "Declines consent",
+          desc: "Saying no must be as easy and as visible as saying yes.",
+          steps: [
+            ["Enter", { type: "enter", device: "laptop" }],
+            ["Decline", { type: "decline" }],
+          ],
+        },
+        {
+          name: "Study closes",
+          desc: "The Researcher closes the Study while someone is mid-way. Open question: should they be allowed to finish?",
+          steps: [
+            ["Enter", { type: "enter", device: "laptop" }],
+            ["Agree", { type: "agree" }],
+            ["Researcher closes the Study", { type: "researcherCloses" }],
+            ["Next (still allowed to finish?)", { type: "next" }],
+          ],
+        },
+      ];
+
+      function renderTabs() {
+        document.getElementById("tabs").innerHTML = Object.entries(TABS)
+          .map(
+            ([k, v]) =>
+              `<button class="${tab === k ? "on" : ""}" onclick="tab='${k}';render()">${v}</button>`,
+          )
+          .join("");
+      }
+
+      function screenHTML(s) {
+        const t = T[s.lang],
+          sess = s.session,
+          st = curStep(s);
+        const showProgress =
+          sess &&
+          ![
+            "task",
+            "reconnecting",
+            "cantContinue",
+            "gone",
+            "closed",
+            "declined",
+            "entry",
+          ].includes(s.screen);
+        const progress = showProgress
+          ? `${t.step} ${Math.min(sess.stepIndex + 1, 3)} ${t.of} 3${sess.stepIndex === 2 ? " · " + STEPS[2].blocks[sess.block].name[s.lang] : ""}`
+          : "";
+        const langPicker =
+          s.languageModel === "choose"
+            ? `<p>${t.lang}: <button ${s.lang === "en" ? 'class="primary"' : ""} onclick="dispatchP({type:'pickLanguage',lang:'en'})">English</button><button ${s.lang === "fr" ? 'class="primary"' : ""} onclick="dispatchP({type:'pickLanguage',lang:'fr'})">Français</button></p>`
+            : `<p class="note">Language is set by the Study (${s.lang === "en" ? "English" : "French"}).</p>`;
+        let body = "";
+        switch (s.screen) {
+          case "entry":
+            body = `<h2>Stroop pilot</h2>${langPicker}<p>${t.idlabel}: <input type="text" id="pid" placeholder="from the link" value="PROLIFIC_5f2a"></p><button class="primary" onclick="dispatchP({type:'enter',id:document.getElementById('pid').value,device:P.device})">${t.start}</button><p class="note">In real use the id comes from the link, so the Participant doesn’t type it.</p>`;
+            break;
+          case "welcomeBack":
+            body = `<h2>${t.welcome}</h2><p>${t.resumeAt}: <b>${STEPS[Math.min(sess.stepIndex, 2)].name[s.lang]}${sess.stepIndex === 2 ? " · " + STEPS[2].blocks[sess.block].name[s.lang] : ""}</b></p><button class="primary" onclick="dispatchP({type:'resume'})">${t.cont}</button>`;
+            break;
+          case "consent":
+            body = `<h2>${STEPS[0].name[s.lang]}</h2><p class="note">[Consent text, including that keypresses and timing are recorded, and that no mouse movement or typed text is.]</p><button class="primary" onclick="dispatchP({type:'agree'})">${t.agree}</button><button class="primary" onclick="dispatchP({type:'decline'})">${t.decline}</button>`;
+            break;
+          case "declined":
+            body = `<h2>${t.declined}</h2><button onclick="">${t.back}</button>`;
+            break;
+          case "info":
+            body = `<h2>${STEPS[1].name[s.lang]}</h2><p class="note">[Info display text]</p><button class="primary" onclick="dispatchP({type:'next'})">${t.next}</button>`;
+            break;
+          case "blockIntro":
+            body = `<h2>${STEPS[2].blocks[sess.block].name[s.lang]}</h2><p class="note">[Task instructions for this Block. Press 1, 2, 3 for red, blue, green.]</p><button class="primary" onclick="dispatchP({type:'startBlock'})">${t.start}</button>`;
+            break;
+          case "task":
+            body = `<div class="big" style="color:${["#d00", "#00c", "#080"][sess.trial % 3]}">${(s.lang === "en" ? ["BLUE", "GREEN", "RED"] : ["BLEU", "VERT", "ROUGE"])[sess.trial % 3]}</div><p class="note" style="text-align:center">Trial ${sess.trial + 1} of ${STEPS[2].blocks[sess.block].trials} (shown here for you, not to the Participant)</p>`;
+            break;
+          case "blockBreak":
+            body = `<h2>${t.practiceDone}</h2><button class="primary" onclick="dispatchP({type:'continueBlock'})">${t.cont}</button>`;
+            break;
+          case "reconnecting":
+            body = `<h2>${t.recon}</h2><p>${t.safe}</p>`;
+            break;
+          case "cantContinue":
+            body = `<h2>${t.cant}</h2><p>${t.ref}</p><p class="code">${s.refCode}</p><p><button class="primary" onclick="dispatchP({type:'retryBlock'})">${t.retry}</button></p>`;
+            break;
+          case "complete":
+            body = `<h2>${t.done}</h2><p>${t.yourcode}:</p><p class="code">${s.completionCode}</p> <button>${t.copy}</button><button class="primary">${t.back}</button>`;
+            break;
+          case "gone":
+            body = `<p class="note" style="text-align:center;margin-top:100px">(Tab closed)</p>`;
+            break;
+          case "closed":
+            body = `<h2>${t.closed}</h2>`;
+            break;
+        }
+        return `<div class="screen"><div class="bar"><span>${progress || "&nbsp;"}</span><span>${s.device === "phone" ? "📱 phone" : "💻 laptop"}</span></div><div class="body">${body}</div></div>`;
+      }
+
+      function field(label, v, pv) {
+        return `<dt>${label}</dt><dd><span class="${v !== pv ? "changed" : ""}">${v}</span></dd>`;
+      }
+      function stateHTML(s, p) {
+        const ss = s.session || {},
+          ps = p.session || {};
+        const screenNames = {
+          entry: "Entry",
+          welcomeBack: "Welcome back",
+          consent: "Consent",
+          declined: "Declined",
+          info: "Info display",
+          blockIntro: "Block instructions",
+          task: "Trials running",
+          blockBreak: "Block break",
+          reconnecting: "Reconnecting (pause)",
+          cantContinue: "Can’t continue",
+          complete: "Complete",
+          gone: "Tab closed",
+          closed: "Study closed",
+          finishing: "Finishing",
+        };
+        return `<dl>
+    ${field("Screen", screenNames[s.screen], screenNames[p.screen])}
+    ${field("Step", s.session ? STEPS[Math.min(ss.stepIndex, 2)].name.en + (ss.stepIndex >= 3 ? " (all done)" : "") : "—", p.session ? STEPS[Math.min(ps.stepIndex, 2)].name.en + (ps.stepIndex >= 3 ? " (all done)" : "") : "—")}
+    ${field("Block · attempt", s.session && ss.stepIndex === 2 ? `${STEPS[2].blocks[ss.block].name.en} · attempt ${ss.attempt}` : "—", p.session && ps.stepIndex === 2 ? `${STEPS[2].blocks[ps.block].name.en} · attempt ${ps.attempt}` : "—")}
+    ${field("Trials done in Block", s.session ? ss.trial : "—", p.session ? ps.trial : "—")}
+    ${field("Connection", s.online ? '<span class="ok">online</span>' : '<span class="bad">offline</span>', p.online ? '<span class="ok">online</span>' : '<span class="bad">offline</span>')}
+    ${field("Unconfirmed Trials", s.unconfirmed, p.unconfirmed)}
+    ${field("Device", s.device, p.device)}
+    ${field("Language", s.lang === "en" ? "English" : "French", p.lang === "en" ? "English" : "French")}
+    ${field("Consent", s.consent || "—", p.consent || "—")}
+    ${field("Study", s.studyOpen ? "open" : '<span class="warn">closed</span>', p.studyOpen ? "open" : '<span class="warn">closed</span>')}
+  </dl><div class="what"><b>What just happened:</b> ${s.message}</div>`;
+      }
+
+      function participantView() {
+        const free = [
+          ["Enter on laptop", { type: "enter", device: "laptop" }],
+          ["Enter on phone", { type: "enter", device: "phone" }],
+          ["Agree", { type: "agree" }],
+          ["Decline", { type: "decline" }],
+          ["Next", { type: "next" }],
+          ["Start Block", { type: "startBlock" }],
+          ["Do 5 Trials", { type: "doTrials", n: 5 }],
+          ["Do 15 Trials", { type: "doTrials", n: 15 }],
+          ["Continue", { type: "continueBlock" }],
+          ["Lose connection", { type: "goOffline" }],
+          ["Connection back", { type: "goOnline" }],
+          ["Task crashes", { type: "crash" }],
+          ["Retry Block", { type: "retryBlock" }],
+          ["Close tab", { type: "closeTab" }],
+          ["Researcher closes Study", { type: "researcherCloses" }],
+          ["Researcher reopens", { type: "researcherOpens" }],
+        ];
+        const sc = guide !== null ? SCENARIOS[guide.i] : null;
+        return `<div class="grid">
+    <div>
+      <div class="card" style="margin-bottom:16px">
+        <h2>What the Participant sees</h2>
+        <p class="note btnrow">Language model: <button onclick="P=initialParticipant('choose');prevP=P;guide=null;render()" style="${P.languageModel === "choose" ? "background:var(--accent);color:#fff" : ""}">A: Participant picks from the Study's languages</button><button onclick="P=initialParticipant('fixed');prevP=P;guide=null;render()" style="${P.languageModel === "fixed" ? "background:var(--accent);color:#fff" : ""}">B: the Study sets one language</button></p>
+        ${screenHTML(P)}
+      </div>
+      <div class="card state"><h2>Current state</h2>${stateHTML(P, prevP)}</div>
+    </div>
+    <div>
+      <div class="card steps" style="margin-bottom:16px">
+        <h2>Guided walkthroughs</h2>
+        <div>${SCENARIOS.map((x, i) => `<button class="${guide && guide.i === i ? "next" : ""}" onclick="startGuide(${i})">${x.name}</button>`).join("")}</div>
+        ${sc ? `<p>${sc.desc}</p><ol>${sc.steps.map((st, j) => `<li class="${j < guide.j ? "done" : j === guide.j ? "cur" : ""}">${j === guide.j ? `<button class="next" onclick="guideStep()">${st[0]}</button>` : st[0]}</li>`).join("")}</ol>${guide.j >= sc.steps.length ? '<p class="ok">Scenario finished. Check the screen and the state.</p>' : ""}` : '<p class="note">Pick a scenario. It resets the flow and gives you the buttons to press in order.</p>'}
+      </div>
+      <div class="card btnrow">
+        <h2>Free play</h2>
+        <p class="note">Press anything in any order. Buttons that don't fit the moment are ignored, and the "what just happened" box says why.</p>
+        ${free.map(([l, a]) => `<button onclick='guide=null;dispatchP(${JSON.stringify(a)})'>${l}</button>`).join("")}
+        <p><button onclick="P=initialParticipant(P.languageModel);prevP=P;guide=null;render()">Reset</button></p>
+      </div>
+    </div>
+  </div>`;
+      }
+      function startGuide(i) {
+        P = initialParticipant(P.languageModel);
+        prevP = P;
+        guide = { i, j: 0 };
+        render();
+      }
+      function guideStep() {
+        const sc = SCENARIOS[guide.i];
+        const a = sc.steps[guide.j][1];
+        guide.j++;
+        dispatchP(a);
+      }
+
+      function researcherView() {
+        const steps =
+          R.draft
+            .map(
+              (k, i) =>
+                `<li>${LIB[k].name} <span class="pill">${LIB[k].langs.join(", ")}</span></li>`,
+            )
+            .join("") || '<li class="note">No Steps yet</li>';
+        const stage = (n, label, done, cur) =>
+          `<li class="${done ? "done" : ""} ${cur ? "cur" : ""}">${label}</li>`;
+        return `<div class="grid">
+    <div class="card">
+      <h2>Study: ${R.name} <span class="pill">${R.status}</span> ${R.snapshot ? `<span class="pill">Snapshot ${R.snapshot}</span>` : ""}</h2>
+      <h3>The setup path</h3>
+      <ol class="steps">
+        ${stage(1, "Build the draft: add Steps from the Task library", R.draft.length > 0, !R.draft.length)}
+        ${stage(2, "Preview: run it yourself as a test Session", R.previewed, R.draft.length > 0 && !R.previewed)}
+        ${stage(3, "Publish: freeze a Snapshot (checks run here)", R.snapshot > 0, R.previewed && !R.snapshot)}
+        ${stage(4, "Open: copy the link into Prolific", R.status !== "draft", R.snapshot > 0 && R.status === "draft")}
+        ${stage(5, "Watch: in progress / abandoned / completed, then export", R.status === "closed", R.status === "open")}
+      </ol>
+      <h3>Draft Steps</h3><ol>${steps}</ol>
+      <p>Languages: <b>${R.languages.map((l) => (l === "en" ? "English" : "French")).join(", ")}</b></p>
+      ${R.problems.length ? `<div class="q"><b>Can't publish yet:</b><ul>${R.problems.map((p) => `<li>${p}</li>`).join("")}</ul></div>` : ""}
+      ${R.link ? `<p>Study link: <span class="code" style="font-size:13px">${R.link}</span></p>` : ""}
+      ${R.status !== "draft" ? `<p>Dashboard: <span class="pill">in progress ${R.counts.inProgress}</span> <span class="pill warn">abandoned ${R.counts.abandoned}</span> <span class="pill ok">completed ${R.counts.completed}</span></p>` : ""}
+      <div class="what"><b>What just happened:</b> ${R.message}</div>
+    </div>
+    <div class="card btnrow">
+      <h2>Free play</h2>
+      <button onclick="dispatchR({type:'addStep',key:'consent'})">Add consent form</button>
+      <button onclick="dispatchR({type:'addStep',key:'info'})">Add info display</button>
+      <button onclick="dispatchR({type:'addStep',key:'stroop'})">Add Stroop</button>
+      <button onclick="dispatchR({type:'addStep',key:'newq'})">Add English-only questionnaire</button>
+      <button onclick="dispatchR({type:'removeLast'})">Remove last Step</button>
+      <button onclick="dispatchR({type:'toggleFrench'})">Toggle French</button>
+      <button onclick="dispatchR({type:'preview'})">Preview</button>
+      <button onclick="dispatchR({type:'publish'})">Publish Snapshot</button>
+      <button onclick="dispatchR({type:'open'})">Open Study</button>
+      <button onclick="dispatchR({type:'simulate'})">Participants arrive</button>
+      <button onclick="dispatchR({type:'close'})">Close Study</button>
+      <p><button onclick="R=initialResearcher();render()">Reset</button></p>
+      <p class="note">Try: add Stroop and the English-only questionnaire, turn on French, then publish. The check blocks it and says exactly why.</p>
+    </div>
+  </div>`;
+      }
+
+      function principlesView() {
+        return `<div class="grid"><div class="card principles">
+    <h2>Proposed principles</h2>
+    <h3>Participants</h3>
+    <ol>
+      <li><b>Nothing distracting during Trials.</b> No progress bar, buttons or banners while a Block runs. Progress (Step 2 of 3 · Practice) shows on screens between Blocks and Steps.</li>
+      <li><b>Three states only: normal, reconnecting, can't continue.</b> Saving is silent. "Reconnecting" is calm and says progress is safe. "Can't continue" gives a short reference code and a retry, and never says "Error".</li>
+      <li><b>Resume is obvious.</b> Coming back shows "Welcome back, you'll continue at …" before anything starts. An unfinished Block restarts from its beginning.</li>
+      <li><b>Consent: no is as easy as yes.</b> Two equal buttons. Declining ends politely with a way back to the recruiting site, and only the decision is saved. Consent text says what is recorded (keypresses and timing; no mouse movement or typed text).</li>
+      <li><b>Language is settled before the first Step and fixed for the Session.</b> The platform's own buttons follow it.</li>
+      <li><b>The id comes from the link.</b> The Participant never types their Prolific id unless the link didn't carry one.</li>
+      <li><b>The completion code only appears once the server has confirmed everything,</b> with a copy button and a "return to Prolific" button.</li>
+      <li><b>Works on a phone browser, designed for a laptop.</b> A Task that needs a keyboard says so at entry, before consent.</li>
+    </ol>
+    <h3>Researchers</h3>
+    <ol>
+      <li><b>One clear path:</b> draft, preview, publish, open, watch and export.</li>
+      <li><b>Checks happen at publish and say exactly what to fix,</b> such as "Step 3 has no French text".</li>
+      <li><b>Published means frozen.</b> Editing always happens on the draft, and the screen says which Snapshot is live.</li>
+      <li><b>Destructive actions</b> (delete data, move Sessions) need typing the thing's name and are written to the Audit Log.</li>
+      <li><b>Preview runs the real flow as a test Session,</b> kept out of exports.</li>
+    </ol>
+  </div><div class="card">
+    <h2>Open questions</h2>
+    <div class="q"><b>Language: A or B?</b> The docs say each Step pins its stepLanguage, which means the Study decides (B), and a bilingual study would need two Studies or two links. A lets the Participant pick from the Study's languages at entry, with the choice recorded on each StepRun. Flip the toggle on the Participant tab to feel both.</div>
+    <div class="q"><b>Study closes while someone is mid-way:</b> let them finish (proposed), or stop them at the next Step?</div>
+    <div class="q"><b>Phones:</b> block keyboard Tasks on phones at entry, or only warn?</div>
+    <div class="q"><b>Preview before publish:</b> required, or a warning?</div>
+    <div class="q"><b>Declined consent:</b> does Prolific need a special "no consent" return code?</div>
+  </div></div>`;
+      }
+
+      function render() {
+        renderTabs();
+        document.getElementById("main").innerHTML =
+          tab === "participant"
+            ? participantView()
+            : tab === "researcher"
+              ? researcherView()
+              : principlesView();
+      }
+      render();
+    </script>
+  </body>
+</html>
