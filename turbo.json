@@ -23,12 +23,8 @@
     },
     "dev": {
       "cache": false,
-      "persistent": true
-    },
-    "@wecog/api#dev": {
-      "cache": false,
       "persistent": true,
-      "passThroughEnv": ["PORT", "HOST"]
+      "passThroughEnv": ["PORT", "API_HOST"]
     }
   }
 }
