@@ -1,5 +1,6 @@
 {
   "$schema": "https://turborepo.com/schema.json",
+  "globalDependencies": ["tsconfig.base.json", "eslint.config.js"],
   "tasks": {
     "transit": {
       "dependsOn": ["^transit"]
@@ -20,6 +21,11 @@
     "dev": {
       "cache": false,
       "persistent": true
+    },
+    "@wecog/api#dev": {
+      "cache": false,
+      "persistent": true,
+      "passThroughEnv": ["PORT", "HOST"]
     }
   }
 }
