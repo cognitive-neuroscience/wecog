@@ -50,4 +50,4 @@ To run one command in one place, filter by package name, for example `pnpm --fil
 | `tasks/`                  | One package per Task, each built into a Bundle           |
 | `tools/`                  | Release and migration scripts                            |
 
-Each folder has its own README. Design decisions (ADRs), specs and the glossary live outside this repo. See `CLAUDE.md`.
+Each folder has its own README. Design decisions (ADRs), specs and the glossary live in [`docs/`](docs/) and [`GLOSSARY.md`](GLOSSARY.md).

@@ -8,7 +8,16 @@ Run from the repo root: `pnpm install`, `pnpm dev`, `pnpm build`, `pnpm lint`, `
 
 ## Design docs
 
-The ADRs, specs, architecture doc and glossary live outside this repo, in the Google Drive folder `Nick Work/Clients/Sharplab/Projects/wecog2.0`. Inside it are `docs/architecture.md`, `docs/adr/` and `docs/specs/`, and `GLOSSARY.md` sits at the folder root, not in `docs/`. Read the ones a change touches before changing code. Name things with the glossary's words.
+Design docs live in this repo, and are updated here in the same PR as the code they describe. Do not put them in Google Drive.
+
+- [GLOSSARY.md](GLOSSARY.md): the project's words. Name things with them.
+- [docs/prd.md](docs/prd.md): users, goals and v1 to v4 scope.
+- [docs/architecture.md](docs/architecture.md): stack, layout and boundaries.
+- [docs/adr/](docs/adr/): decisions (ADRs). Add a new numbered ADR for a new decision; to change one, write a new ADR that replaces it.
+- [docs/specs/](docs/specs/): how each area works.
+- [docs/research/](docs/research/) and [docs/prototypes/](docs/prototypes/): background the specs cite.
+
+Read the docs a change touches before changing code. When the code changes a decision or a spec, update the doc in the same PR.
 
 ## Layout
 
