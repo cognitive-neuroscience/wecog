@@ -2,22 +2,30 @@ import { describe, expect, it } from "vitest";
 import { readListenOptions } from "./config";
 
 describe("readListenOptions", () => {
-  it("defaults to 127.0.0.1:3000 when PORT and HOST are unset", () => {
+  it("defaults to 127.0.0.1:3000 when PORT and API_HOST are unset", () => {
     expect(readListenOptions({})).toEqual({ host: "127.0.0.1", port: 3000 });
   });
 
-  it("treats an empty PORT or HOST as unset", () => {
-    expect(readListenOptions({ PORT: "", HOST: "" })).toEqual({
+  it("treats an empty PORT or a blank API_HOST as unset", () => {
+    expect(readListenOptions({ PORT: "", API_HOST: "  " })).toEqual({
       host: "127.0.0.1",
       port: 3000,
     });
   });
 
-  it("reads PORT and HOST from the environment", () => {
-    expect(readListenOptions({ PORT: "4000", HOST: "0.0.0.0" })).toEqual({
+  it("reads PORT and API_HOST from the environment", () => {
+    expect(readListenOptions({ PORT: "4000", API_HOST: "0.0.0.0" })).toEqual({
       host: "0.0.0.0",
       port: 4000,
     });
+  });
+
+  it("trims spaces around API_HOST", () => {
+    expect(readListenOptions({ API_HOST: " 0.0.0.0 " }).host).toBe("0.0.0.0");
+  });
+
+  it("ignores the generic HOST variable that some shells set to the machine name", () => {
+    expect(readListenOptions({ HOST: "build-box-01" }).host).toBe("127.0.0.1");
   });
 
   it("accepts the edge ports 1 and 65535", () => {

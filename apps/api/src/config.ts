@@ -10,7 +10,7 @@ export function readListenOptions(
   env: Record<string, string | undefined>,
 ): ListenOptions {
   return {
-    host: env.HOST || defaultHost,
+    host: env.API_HOST?.trim() || defaultHost,
     port: parsePort(env.PORT),
   };
 }

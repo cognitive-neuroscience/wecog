@@ -16,7 +16,7 @@ pnpm dev
 
 `pnpm dev` starts all three apps:
 
-- API on http://localhost:3000 (try `/health`)
+- API on http://127.0.0.1:3000 (try `/health`)
 - Participant app on http://localhost:5173
 - Researcher app on http://localhost:5174
 
